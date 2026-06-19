@@ -1,402 +1,636 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Нео Таро — счётчик пользователей</title>
-<style>
-  /* ============================================================
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover"
+		/>
+		<title>Нео Таро — счётчик пользователей</title>
+		<style>
+			/* ============================================================
      PALETTE — violet void → amethyst, lit by a single moon
      ============================================================ */
-  :root{
-    --void:        #08060F;   /* near-black indigo, the edges      */
-    --abyss:       #150B28;   /* dark purple, mid-field            */
-    --amethyst:    #2E0F54;   /* rich violet, gradient body        */
-    --orchid:      #7A35C9;   /* glow violet                       */
-    --lumen:       #B98CFF;   /* luminous lavender, accents/glow   */
-    --moonlight:   #ECE4FF;   /* near-white lavender, the number   */
-    --moon-ivory:  #FBF3E6;   /* warm white, the moon itself       */
-    --halo:        rgba(185,140,255,.55);
+			:root {
+				--void: #08060f; /* near-black indigo, the edges      */
+				--abyss: #150b28; /* dark purple, mid-field            */
+				--amethyst: #2e0f54; /* rich violet, gradient body        */
+				--orchid: #7a35c9; /* glow violet                       */
+				--lumen: #b98cff; /* luminous lavender, accents/glow   */
+				--moonlight: #ece4ff; /* near-white lavender, the number   */
+				--moon-ivory: #fbf3e6; /* warm white, the moon itself       */
+				--halo: rgba(185, 140, 255, 0.55);
 
-    /* display serif kept reliable for offline TVs; data face is a
+				/* display serif kept reliable for offline TVs; data face is a
        clean light grotesque — a deliberate serif/sans pairing      */
-    --serif: Georgia, "Times New Roman", "PT Serif", serif;
-    --sans:  "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
+				--serif: Georgia, "Times New Roman", "PT Serif", serif;
+				--sans:
+					"SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto,
+					sans-serif;
+			}
 
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html,body{ height:100%; overflow:hidden; background:var(--void); }
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				height: 100%;
+				overflow: hidden;
+				background: var(--void);
+			}
 
-  body{
-    font-family:var(--sans);
-    color:var(--moonlight);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    /* layered field: a central violet glow over a vertical wash    */
-    background:
-      radial-gradient(circle at 50% 42%, var(--amethyst) 0%, transparent 58%),
-      linear-gradient(180deg, var(--void) 0%, var(--abyss) 45%, var(--void) 100%);
-    -webkit-font-smoothing:antialiased;
-  }
+			body {
+				font-family: var(--sans);
+				color: var(--moonlight);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				/* layered field: a central violet glow over a vertical wash    */
+				background:
+					radial-gradient(
+						circle at 50% 42%,
+						var(--amethyst) 0%,
+						transparent 58%
+					),
+					linear-gradient(
+						180deg,
+						var(--void) 0%,
+						var(--abyss) 45%,
+						var(--void) 100%
+					);
+				-webkit-font-smoothing: antialiased;
+			}
 
-  /* slow breathing of the central glow — barely perceptible */
-  body::before{
-    content:"";
-    position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:radial-gradient(circle at 50% 42%, var(--orchid) 0%, transparent 42%);
-    opacity:.22;
-    animation:fieldBreathe 9s ease-in-out infinite;
-  }
-  @keyframes fieldBreathe{
-    0%,100%{ opacity:.16; transform:scale(1);    }
-    50%    { opacity:.30; transform:scale(1.06); }
-  }
+			/* slow breathing of the central glow — barely perceptible */
+			body::before {
+				content: "";
+				position: fixed;
+				inset: 0;
+				z-index: 0;
+				pointer-events: none;
+				background: radial-gradient(
+					circle at 50% 42%,
+					var(--orchid) 0%,
+					transparent 42%
+				);
+				opacity: 0.22;
+				animation: fieldBreathe 9s ease-in-out infinite;
+			}
+			@keyframes fieldBreathe {
+				0%,
+				100% {
+					opacity: 0.16;
+					transform: scale(1);
+				}
+				50% {
+					opacity: 0.3;
+					transform: scale(1.06);
+				}
+			}
 
-  /* ambient starfield (populated by JS) */
-  #stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
-  .star{
-    position:absolute; border-radius:50%;
-    background:var(--moonlight);
-    animation:twinkle var(--tw,4s) ease-in-out infinite;
-    animation-delay:var(--td,0s);
-  }
-  @keyframes twinkle{
-    0%,100%{ opacity:.12; } 50%{ opacity:.85; }
-  }
+			/* ambient starfield (populated by JS) */
+			#stars {
+				position: fixed;
+				inset: 0;
+				z-index: 0;
+				pointer-events: none;
+			}
+			.star {
+				position: absolute;
+				border-radius: 50%;
+				background: var(--moonlight);
+				animation: twinkle var(--tw, 4s) ease-in-out infinite;
+				animation-delay: var(--td, 0s);
+			}
+			@keyframes twinkle {
+				0%,
+				100% {
+					opacity: 0.12;
+				}
+				50% {
+					opacity: 0.85;
+				}
+			}
 
-  /* ============================================================
+			/* ============================================================
      STAGE
      ============================================================ */
-  .stage{
-    position:relative; z-index:1;
-    display:flex; flex-direction:column; align-items:center;
-    text-align:center;
-    padding:4vmin;
-    gap:clamp(.6rem, 2.2vmin, 2.2rem);
-  }
+			.stage {
+				position: relative;
+				z-index: 1;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				text-align: center;
+				padding: 4vmin;
+				gap: clamp(0.6rem, 2.2vmin, 2.2rem);
+			}
 
-  /* ---- the moon: signature element ---- */
-  .moon{
-    position:relative;
-    width:clamp(96px, 18vmin, 320px);
-    height:clamp(96px, 18vmin, 320px);
-    display:grid; place-items:center;
-    animation:moonBreathe 5.5s ease-in-out infinite;
-    will-change:transform,filter;
-    filter:drop-shadow(0 0 22px var(--halo));
-  }
-  .moon::before{ /* halo */
-    content:"";
-    position:absolute; inset:-60%;
-    background:radial-gradient(circle, var(--halo) 0%, transparent 68%);
-    opacity:.55;
-    animation:haloBreathe 5.5s ease-in-out infinite;
-    z-index:-1;
-  }
-  .moon svg{ width:100%; height:100%; display:block; }
-  @keyframes moonBreathe{
-    0%,100%{ transform:scale(1);    filter:drop-shadow(0 0 18px var(--halo)); }
-    50%    { transform:scale(1.045);filter:drop-shadow(0 0 34px var(--halo)); }
-  }
-  @keyframes haloBreathe{
-    0%,100%{ opacity:.42; transform:scale(1);   }
-    50%    { opacity:.72; transform:scale(1.12);}
-  }
-  /* brief flare when a new user lands */
-  .moon.flare{ animation:moonFlare 1.3s ease-out; }
-  @keyframes moonFlare{
-    0%  { transform:scale(1);    filter:drop-shadow(0 0 24px var(--halo)); }
-    22% { transform:scale(1.13); filter:drop-shadow(0 0 70px #fff) drop-shadow(0 0 40px var(--lumen)); }
-    100%{ transform:scale(1);    filter:drop-shadow(0 0 22px var(--halo)); }
-  }
+			/* ---- the moon: signature element ---- */
+			.moon {
+				position: relative;
+				width: clamp(96px, 18vmin, 320px);
+				height: clamp(96px, 18vmin, 320px);
+				display: grid;
+				place-items: center;
+				animation: moonBreathe 5.5s ease-in-out infinite;
+				will-change: transform, filter;
+				filter: drop-shadow(0 0 22px var(--halo));
+			}
+			.moon::before {
+				/* halo */
+				content: "";
+				position: absolute;
+				inset: -60%;
+				background: radial-gradient(circle, var(--halo) 0%, transparent 68%);
+				opacity: 0.55;
+				animation: haloBreathe 5.5s ease-in-out infinite;
+				z-index: -1;
+			}
+			.moon svg {
+				width: 100%;
+				height: 100%;
+				display: block;
+			}
+			@keyframes moonBreathe {
+				0%,
+				100% {
+					transform: scale(1);
+					filter: drop-shadow(0 0 18px var(--halo));
+				}
+				50% {
+					transform: scale(1.045);
+					filter: drop-shadow(0 0 34px var(--halo));
+				}
+			}
+			@keyframes haloBreathe {
+				0%,
+				100% {
+					opacity: 0.42;
+					transform: scale(1);
+				}
+				50% {
+					opacity: 0.72;
+					transform: scale(1.12);
+				}
+			}
+			/* brief flare when a new user lands */
+			.moon.flare {
+				animation: moonFlare 1.3s ease-out;
+			}
+			@keyframes moonFlare {
+				0% {
+					transform: scale(1);
+					filter: drop-shadow(0 0 24px var(--halo));
+				}
+				22% {
+					transform: scale(1.13);
+					filter: drop-shadow(0 0 70px #fff) drop-shadow(0 0 40px var(--lumen));
+				}
+				100% {
+					transform: scale(1);
+					filter: drop-shadow(0 0 22px var(--halo));
+				}
+			}
 
-  /* ---- brand name ---- */
-  .brand{
-    font-family:var(--serif);
-    font-weight:400;
-    font-size:clamp(1.5rem, 5vmin, 4.4rem);
-    letter-spacing:.10em;
-    color:var(--moonlight);
-    text-shadow:0 0 26px rgba(185,140,255,.35);
-    opacity:.96;
-  }
+			/* ---- brand name ---- */
+			.brand {
+				font-family: var(--serif);
+				font-weight: 400;
+				font-size: clamp(1.5rem, 5vmin, 4.4rem);
+				letter-spacing: 0.1em;
+				color: var(--moonlight);
+				text-shadow: 0 0 26px rgba(185, 140, 255, 0.35);
+				opacity: 0.96;
+			}
 
-  /* ---- the number: the emotional payload ---- */
-  .count-wrap{
-    position:relative;
-    display:grid; place-items:center;
-    margin:clamp(.2rem, 1.4vmin, 1.6rem) 0;
-  }
-  .count{
-    font-family:var(--sans);
-    font-weight:200;
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(5rem, 30vmin, 44rem);
-    line-height:.9;
-    letter-spacing:-.01em;
-    color:#fff;
-    text-shadow:
-      0 0 12px rgba(255,255,255,.45),
-      0 0 48px var(--lumen),
-      0 0 96px rgba(122,53,201,.65);
-    will-change:transform;
-  }
-  .count.bloom{ animation:countBloom 1.2s cubic-bezier(.2,.8,.2,1); }
-  @keyframes countBloom{
-    0%  { transform:scale(1);    }
-    30% { transform:scale(1.085);}
-    100%{ transform:scale(1);    }
-  }
-  /* expanding ring behind the number on each new user */
-  .ring{
-    position:absolute; left:50%; top:50%;
-    width:18vmin; height:18vmin;
-    border:2px solid var(--lumen);
-    border-radius:50%;
-    transform:translate(-50%,-50%) scale(.4);
-    opacity:0; pointer-events:none;
-  }
-  .ring.go{ animation:ringOut 1.25s ease-out forwards; }
-  @keyframes ringOut{
-    0%  { opacity:.55; transform:translate(-50%,-50%) scale(.4); }
-    100%{ opacity:0;   transform:translate(-50%,-50%) scale(2.4);}
-  }
-  /* rising "+N" mote */
-  .mote{
-    position:absolute; left:50%; top:18%;
-    transform:translateX(-50%);
-    font-family:var(--sans); font-weight:300;
-    font-size:clamp(1.4rem, 4vmin, 3.2rem);
-    color:var(--lumen);
-    text-shadow:0 0 20px var(--lumen);
-    pointer-events:none;
-    animation:moteRise 1.6s ease-out forwards;
-  }
-  @keyframes moteRise{
-    0%  { opacity:0;   transform:translate(-50%, 10px) scale(.8); }
-    18% { opacity:1;   }
-    100%{ opacity:0;   transform:translate(-50%, -120px) scale(1.05); }
-  }
+			/* ---- the number: the emotional payload ---- */
+			.count-wrap {
+				position: relative;
+				display: grid;
+				place-items: center;
+				margin: clamp(0.2rem, 1.4vmin, 1.6rem) 0;
+			}
+			.count {
+				font-family: var(--sans);
+				font-weight: 200;
+				font-variant-numeric: tabular-nums;
+				font-size: clamp(5rem, 30vmin, 44rem);
+				line-height: 0.9;
+				letter-spacing: -0.01em;
+				color: #fff;
+				text-shadow:
+					0 0 12px rgba(255, 255, 255, 0.45),
+					0 0 48px var(--lumen),
+					0 0 96px rgba(122, 53, 201, 0.65);
+				will-change: transform;
+			}
+			.count.bloom {
+				animation: countBloom 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+			}
+			@keyframes countBloom {
+				0% {
+					transform: scale(1);
+				}
+				30% {
+					transform: scale(1.085);
+				}
+				100% {
+					transform: scale(1);
+				}
+			}
+			/* expanding ring behind the number on each new user */
+			.ring {
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				width: 18vmin;
+				height: 18vmin;
+				border: 2px solid var(--lumen);
+				border-radius: 50%;
+				transform: translate(-50%, -50%) scale(0.4);
+				opacity: 0;
+				pointer-events: none;
+			}
+			.ring.go {
+				animation: ringOut 1.25s ease-out forwards;
+			}
+			@keyframes ringOut {
+				0% {
+					opacity: 0.55;
+					transform: translate(-50%, -50%) scale(0.4);
+				}
+				100% {
+					opacity: 0;
+					transform: translate(-50%, -50%) scale(2.4);
+				}
+			}
+			/* rising "+N" mote */
+			.mote {
+				position: absolute;
+				left: 50%;
+				top: 18%;
+				transform: translateX(-50%);
+				font-family: var(--sans);
+				font-weight: 300;
+				font-size: clamp(1.4rem, 4vmin, 3.2rem);
+				color: var(--lumen);
+				text-shadow: 0 0 20px var(--lumen);
+				pointer-events: none;
+				animation: moteRise 1.6s ease-out forwards;
+			}
+			@keyframes moteRise {
+				0% {
+					opacity: 0;
+					transform: translate(-50%, 10px) scale(0.8);
+				}
+				18% {
+					opacity: 1;
+				}
+				100% {
+					opacity: 0;
+					transform: translate(-50%, -120px) scale(1.05);
+				}
+			}
 
-  /* ---- caption ---- */
-  .caption{
-    font-family:var(--sans);
-    font-weight:400;
-    text-transform:uppercase;
-    letter-spacing:.34em;
-    font-size:clamp(.7rem, 2vmin, 1.6rem);
-    color:var(--lumen);
-    opacity:.78;
-    /* trailing letter-spacing pushes text right; nudge back to center */
-    padding-left:.34em;
-  }
+			/* ---- caption ---- */
+			.caption {
+				font-family: var(--sans);
+				font-weight: 400;
+				text-transform: uppercase;
+				letter-spacing: 0.34em;
+				font-size: clamp(1.2rem, 3.5vmin, 3.2rem);
+				color: var(--lumen);
+				opacity: 0.78;
+				/* trailing letter-spacing pushes text right; nudge back to center */
+				padding-left: 0.34em;
+			}
 
-  /* ---- connection status: quiet, bottom-right ---- */
-  .status{
-    position:fixed; right:2.4vmin; bottom:2.4vmin; z-index:2;
-    display:flex; align-items:center; gap:.6em;
-    font-family:var(--sans); font-size:clamp(.6rem,1.3vmin,1rem);
-    letter-spacing:.16em; text-transform:uppercase;
-    color:var(--lumen); opacity:.4;
-    transition:opacity .4s ease;
-  }
-  .status .dot{
-    width:.7em; height:.7em; border-radius:50%;
-    background:#5BE6A0; box-shadow:0 0 10px #5BE6A0;
-    transition:background .4s, box-shadow .4s;
-  }
-  .status.off{ opacity:.85; }
-  .status.off .dot{ background:#E66B7A; box-shadow:0 0 10px #E66B7A; }
+			/* ---- connection status: quiet, bottom-right ---- */
+			.status {
+				position: fixed;
+				right: 2.4vmin;
+				bottom: 2.4vmin;
+				z-index: 2;
+				display: flex;
+				align-items: center;
+				gap: 0.6em;
+				font-family: var(--sans);
+				font-size: clamp(0.6rem, 1.3vmin, 1rem);
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+				color: var(--lumen);
+				opacity: 0.4;
+				transition: opacity 0.4s ease;
+			}
+			.status .dot {
+				width: 0.7em;
+				height: 0.7em;
+				border-radius: 50%;
+				background: #5be6a0;
+				box-shadow: 0 0 10px #5be6a0;
+				transition:
+					background 0.4s,
+					box-shadow 0.4s;
+			}
+			.status.off {
+				opacity: 0.85;
+			}
+			.status.off .dot {
+				background: #e66b7a;
+				box-shadow: 0 0 10px #e66b7a;
+			}
 
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:.001s !important; animation-iteration-count:1 !important; }
-    body::before, .moon, .moon::before{ animation:none !important; }
-  }
-</style>
-</head>
-<body>
-  <div id="stars" aria-hidden="true"></div>
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					animation-duration: 0.001s !important;
+					animation-iteration-count: 1 !important;
+				}
+				body::before,
+				.moon,
+				.moon::before {
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div
+			id="stars"
+			aria-hidden="true"
+		></div>
 
-  <main class="stage">
-    <div class="moon" id="moon" aria-hidden="true">
-      <svg viewBox="0 0 200 200" role="img">
-        <defs>
-          <radialGradient id="moonFill" cx="38%" cy="34%" r="78%">
-            <stop offset="0%"  stop-color="#FFFDF7"/>
-            <stop offset="58%" stop-color="var(--moon-ivory)"/>
-            <stop offset="100%" stop-color="#E6D4BB"/>
-          </radialGradient>
-          <mask id="crescent">
-            <rect width="200" height="200" fill="black"/>
-            <circle cx="100" cy="100" r="80" fill="white"/>
-            <circle cx="134" cy="84"  r="68" fill="black"/>
-          </mask>
-        </defs>
-        <circle cx="100" cy="100" r="80" fill="url(#moonFill)" mask="url(#crescent)"/>
-        <!-- two faint attendant stars -->
-        <path d="M168 54 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z" fill="#FBF3E6" opacity=".8"/>
-        <path d="M150 150 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#FBF3E6" opacity=".6"/>
-      </svg>
-    </div>
+		<main class="stage">
+			<div
+				class="moon"
+				id="moon"
+				aria-hidden="true"
+			>
+				<svg
+					viewBox="0 0 200 200"
+					role="img"
+				>
+					<defs>
+						<radialGradient
+							id="moonFill"
+							cx="38%"
+							cy="34%"
+							r="78%"
+						>
+							<stop
+								offset="0%"
+								stop-color="#FFFDF7"
+							/>
+							<stop
+								offset="58%"
+								stop-color="var(--moon-ivory)"
+							/>
+							<stop
+								offset="100%"
+								stop-color="#E6D4BB"
+							/>
+						</radialGradient>
+						<mask id="crescent">
+							<rect
+								width="200"
+								height="200"
+								fill="black"
+							/>
+							<circle
+								cx="100"
+								cy="100"
+								r="80"
+								fill="white"
+							/>
+							<circle
+								cx="134"
+								cy="84"
+								r="68"
+								fill="black"
+							/>
+						</mask>
+					</defs>
+					<circle
+						cx="100"
+						cy="100"
+						r="80"
+						fill="url(#moonFill)"
+						mask="url(#crescent)"
+					/>
+					<!-- two faint attendant stars -->
+					<path
+						d="M168 54 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z"
+						fill="#FBF3E6"
+						opacity=".8"
+					/>
+					<path
+						d="M150 150 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z"
+						fill="#FBF3E6"
+						opacity=".6"
+					/>
+				</svg>
+			</div>
 
-    <div class="brand">Нео&nbsp;Таро</div>
+			<div class="brand">Нео&nbsp;Таро</div>
 
-    <div class="count-wrap">
-      <div class="ring" id="ring" aria-hidden="true"></div>
-      <div class="count" id="count" aria-live="polite">0</div>
-    </div>
+			<div class="count-wrap">
+				<div
+					class="ring"
+					id="ring"
+					aria-hidden="true"
+				></div>
+				<div
+					class="count"
+					id="count"
+					aria-live="polite"
+				>
+					0
+				</div>
+			</div>
 
-    <div class="caption">уникальных пользователей</div>
-  </main>
+			<div class="caption">уникальных пользователей</div>
+		</main>
 
-  <div class="status" id="status" title="Соединение">
-    <span class="dot"></span><span id="statusText">в эфире</span>
-  </div>
+		<div
+			class="status"
+			id="status"
+			title="Соединение"
+		>
+			<span class="dot"></span><span id="statusText">в эфире</span>
+		</div>
 
-<script>
-/* ============================================================
+		<script>
+			/* ============================================================
    CONFIG  — the only part you edit
    ============================================================ */
-const CONFIG = {
-  // 1) Where to read the count from. Your backend endpoint.
-  //    Must return JSON like {"count": 1234}.  (See COUNT_FIELD below.)
-  API_URL: "https://api.tarotai.online/api/v1/stats/user-count",
+			const CONFIG = {
+				// 1) Where to read the count from. Your backend endpoint.
+				//    Must return JSON like {"count": 1234}.  (See COUNT_FIELD below.)
+				API_URL: "https://api.tarotai.online/api/v1/stats/user-count",
 
-  // 2) Flip to false for production. While true, the screen invents
-  //    numbers so you can see it live without a backend.
-  DEMO: false,
+				// 2) Flip to false for production. While true, the screen invents
+				//    numbers so you can see it live without a backend.
+				DEMO: false,
 
-  // --- usually leave these ---
-  COUNT_FIELD: "count",   // JSON field holding the number
-  POLL_MS: 5000,          // how often to re-check the count
-  TOKEN: "",              // optional: if your endpoint requires ?token=...
-};
-/* ============================================================ */
+				// --- usually leave these ---
+				COUNT_FIELD: "count", // JSON field holding the number
+				POLL_MS: 5000, // how often to re-check the count
+				TOKEN: "" // optional: if your endpoint requires ?token=...
+			};
+			/* ============================================================ */
 
-const $count  = document.getElementById("count");
-const $moon   = document.getElementById("moon");
-const $ring   = document.getElementById("ring");
-const $wrap   = $count.parentElement;
-const $status = document.getElementById("status");
-const $statusText = document.getElementById("statusText");
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const $count = document.getElementById("count");
+			const $moon = document.getElementById("moon");
+			const $ring = document.getElementById("ring");
+			const $wrap = $count.parentElement;
+			const $status = document.getElementById("status");
+			const $statusText = document.getElementById("statusText");
+			const reduceMotion = matchMedia(
+				"(prefers-reduced-motion: reduce)"
+			).matches;
 
-let displayed = 0;       // number currently on screen
-let firstLoad = true;    // first paint shouldn't "celebrate"
-let tweening  = false;
+			let displayed = 0; // number currently on screen
+			let firstLoad = true; // first paint shouldn't "celebrate"
+			let tweening = false;
 
-/* ---- starfield ---- */
-(function makeStars(){
-  const sky = document.getElementById("stars");
-  const N = 60, frag = document.createDocumentFragment();
-  for(let i=0;i<N;i++){
-    const s = document.createElement("div");
-    s.className = "star";
-    const size = Math.random()*2.2 + 0.6;
-    s.style.width = s.style.height = size + "px";
-    s.style.left = Math.random()*100 + "%";
-    s.style.top  = Math.random()*100 + "%";
-    s.style.setProperty("--tw", (Math.random()*4 + 3).toFixed(2) + "s");
-    s.style.setProperty("--td", (Math.random()*5).toFixed(2) + "s");
-    s.style.opacity = (Math.random()*.4 + .1).toFixed(2);
-    frag.appendChild(s);
-  }
-  sky.appendChild(frag);
-})();
+			/* ---- starfield ---- */
+			(function makeStars() {
+				const sky = document.getElementById("stars");
+				const N = 60,
+					frag = document.createDocumentFragment();
+				for (let i = 0; i < N; i++) {
+					const s = document.createElement("div");
+					s.className = "star";
+					const size = Math.random() * 2.2 + 0.6;
+					s.style.width = s.style.height = size + "px";
+					s.style.left = Math.random() * 100 + "%";
+					s.style.top = Math.random() * 100 + "%";
+					s.style.setProperty("--tw", (Math.random() * 4 + 3).toFixed(2) + "s");
+					s.style.setProperty("--td", (Math.random() * 5).toFixed(2) + "s");
+					s.style.opacity = (Math.random() * 0.4 + 0.1).toFixed(2);
+					frag.appendChild(s);
+				}
+				sky.appendChild(frag);
+			})();
 
-const fmt = n => Math.round(n).toLocaleString("ru-RU");
+			const fmt = n => Math.round(n).toLocaleString("ru-RU");
 
-function countUp(from, to){
-  if (reduceMotion || from === to){ displayed = to; $count.textContent = fmt(to); return; }
-  tweening = true;
-  const dur = 1100, t0 = performance.now();
-  (function frame(now){
-    const p = Math.min(1, (now - t0) / dur);
-    const eased = 1 - Math.pow(1 - p, 3);          // ease-out cubic
-    $count.textContent = fmt(from + (to - from) * eased);
-    if (p < 1) requestAnimationFrame(frame);
-    else { displayed = to; $count.textContent = fmt(to); tweening = false; }
-  })(performance.now());
-}
+			function countUp(from, to) {
+				if (reduceMotion || from === to) {
+					displayed = to;
+					$count.textContent = fmt(to);
+					return;
+				}
+				tweening = true;
+				const dur = 1100,
+					t0 = performance.now();
+				(function frame(now) {
+					const p = Math.min(1, (now - t0) / dur);
+					const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+					$count.textContent = fmt(from + (to - from) * eased);
+					if (p < 1) requestAnimationFrame(frame);
+					else {
+						displayed = to;
+						$count.textContent = fmt(to);
+						tweening = false;
+					}
+				})(performance.now());
+			}
 
-function celebrate(delta){
-  // moon flare
-  $moon.classList.remove("flare"); void $moon.offsetWidth; $moon.classList.add("flare");
-  // number bloom
-  $count.classList.remove("bloom"); void $count.offsetWidth; $count.classList.add("bloom");
-  // expanding ring
-  $ring.classList.remove("go"); void $ring.offsetWidth; $ring.classList.add("go");
-  // rising +N
-  if (!reduceMotion){
-    const mote = document.createElement("div");
-    mote.className = "mote";
-    mote.textContent = "+" + delta;
-    $wrap.appendChild(mote);
-    setTimeout(() => mote.remove(), 1700);
-  }
-}
+			function celebrate(delta) {
+				// moon flare
+				$moon.classList.remove("flare");
+				void $moon.offsetWidth;
+				$moon.classList.add("flare");
+				// number bloom
+				$count.classList.remove("bloom");
+				void $count.offsetWidth;
+				$count.classList.add("bloom");
+				// expanding ring
+				$ring.classList.remove("go");
+				void $ring.offsetWidth;
+				$ring.classList.add("go");
+				// rising +N
+				if (!reduceMotion) {
+					const mote = document.createElement("div");
+					mote.className = "mote";
+					mote.textContent = "+" + delta;
+					$wrap.appendChild(mote);
+					setTimeout(() => mote.remove(), 1700);
+				}
+			}
 
-function apply(value){
-  if (typeof value !== "number" || !isFinite(value)) return;
-  if (firstLoad){
-    firstLoad = false;
-    countUp(0, value);                 // intro reveal, no celebration
-    return;
-  }
-  if (value > displayed){
-    const delta = value - displayed;
-    countUp(displayed, value);
-    celebrate(delta);
-  } else if (value !== displayed){
-    displayed = value; $count.textContent = fmt(value);   // correction
-  }
-}
+			function apply(value) {
+				if (typeof value !== "number" || !isFinite(value)) return;
+				if (firstLoad) {
+					firstLoad = false;
+					countUp(0, value); // intro reveal, no celebration
+					return;
+				}
+				if (value > displayed) {
+					const delta = value - displayed;
+					countUp(displayed, value);
+					celebrate(delta);
+				} else if (value !== displayed) {
+					displayed = value;
+					$count.textContent = fmt(value); // correction
+				}
+			}
 
-function setLive(isLive){
-  $status.classList.toggle("off", !isLive);
-  $statusText.textContent = isLive ? "в эфире" : "нет связи";
-}
+			function setLive(isLive) {
+				$status.classList.toggle("off", !isLive);
+				$statusText.textContent = isLive ? "в эфире" : "нет связи";
+			}
 
-async function fetchCount(){
-  const url = CONFIG.TOKEN
-    ? CONFIG.API_URL + (CONFIG.API_URL.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(CONFIG.TOKEN)
-    : CONFIG.API_URL;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const data = await res.json();
-  const n = data[CONFIG.COUNT_FIELD];
-  if (typeof n !== "number") throw new Error("missing field: " + CONFIG.COUNT_FIELD);
-  return n;
-}
+			async function fetchCount() {
+				const url = CONFIG.TOKEN
+					? CONFIG.API_URL +
+						(CONFIG.API_URL.includes("?") ? "&" : "?") +
+						"token=" +
+						encodeURIComponent(CONFIG.TOKEN)
+					: CONFIG.API_URL;
+				const res = await fetch(url, { cache: "no-store" });
+				if (!res.ok) throw new Error("HTTP " + res.status);
+				const data = await res.json();
+				const n = data[CONFIG.COUNT_FIELD];
+				if (typeof n !== "number")
+					throw new Error("missing field: " + CONFIG.COUNT_FIELD);
+				return n;
+			}
 
-async function tick(){
-  try{
-    const n = await fetchCount();
-    setLive(true);
-    apply(n);
-  }catch(err){
-    setLive(false);            // keep last value on screen, just flag offline
-    console.warn("count fetch failed:", err.message);
-  }
-}
+			async function tick() {
+				try {
+					const n = await fetchCount();
+					setLive(true);
+					apply(n);
+				} catch (err) {
+					setLive(false); // keep last value on screen, just flag offline
+					console.warn("count fetch failed:", err.message);
+				}
+			}
 
-/* ---- demo: invent plausible growth so the screen previews live ---- */
-function runDemo(){
-  setLive(true);
-  let n = 1247;
-  apply(n);                                  // intro reveal
-  setInterval(() => {
-    if (tweening) return;
-    if (Math.random() < 0.55){               // a new user "joins"
-      n += Math.random() < 0.15 ? 2 : 1;
-      apply(n);
-    }
-  }, 3200);
-}
+			/* ---- demo: invent plausible growth so the screen previews live ---- */
+			function runDemo() {
+				setLive(true);
+				let n = 1247;
+				apply(n); // intro reveal
+				setInterval(() => {
+					if (tweening) return;
+					if (Math.random() < 0.55) {
+						// a new user "joins"
+						n += Math.random() < 0.15 ? 2 : 1;
+						apply(n);
+					}
+				}, 3200);
+			}
 
-if (CONFIG.DEMO) runDemo();
-else { tick(); setInterval(tick, CONFIG.POLL_MS); }
-</script>
-</body>
+			if (CONFIG.DEMO) runDemo();
+			else {
+				tick();
+				setInterval(tick, CONFIG.POLL_MS);
+			}
+		</script>
+	</body>
 </html>
