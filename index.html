@@ -343,56 +343,6 @@
 				box-shadow: 0 0 10px #e66b7a;
 			}
 
-			/* ---- revenue funnel panel (added: purchase analytics) ---- */
-			.revenue {
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: clamp(0.8rem, 3vmin, 2.6rem);
-				margin-top: clamp(0.4rem, 1.8vmin, 1.8rem);
-				max-width: 92vw;
-			}
-			.revenue.empty { display: none; }
-			.rev-card {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				gap: 0.35em;
-				min-width: clamp(88px, 13vmin, 200px);
-			}
-			.rev-value {
-				font-family: var(--sans);
-				font-weight: 300;
-				font-variant-numeric: tabular-nums;
-				font-size: clamp(1.3rem, 4.4vmin, 3.2rem);
-				color: var(--moonlight);
-				text-shadow: 0 0 18px var(--halo);
-				line-height: 1;
-			}
-			.rev-label {
-				font-family: var(--sans);
-				text-transform: uppercase;
-				letter-spacing: 0.2em;
-				font-size: clamp(0.58rem, 1.4vmin, 1.02rem);
-				color: var(--lumen);
-				opacity: 0.7;
-				padding-left: 0.2em;
-			}
-			.rev-sku {
-				flex-basis: 100%;
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: 0.5em 1.4em;
-				margin-top: clamp(0.1rem, 0.8vmin, 0.8rem);
-				font-family: var(--sans);
-				font-size: clamp(0.68rem, 1.6vmin, 1.1rem);
-				color: var(--lumen);
-				opacity: 0.6;
-			}
-			.rev-sku span { white-space: nowrap; }
-			.rev-sku b { color: var(--moonlight); font-weight: 500; }
-
 			@media (prefers-reduced-motion: reduce) {
 				* {
 					animation-duration: 0.001s !important;
@@ -501,15 +451,6 @@
 			</div>
 
 			<div class="caption">уникальных пользователей</div>
-
-			<section class="revenue empty" id="revenue" aria-live="polite">
-				<div class="rev-card"><div class="rev-value" id="rev-total">—</div><div class="rev-label">выручка всего</div></div>
-				<div class="rev-card"><div class="rev-value" id="rev-today">—</div><div class="rev-label">сегодня</div></div>
-				<div class="rev-card"><div class="rev-value" id="rev-payers">—</div><div class="rev-label">платящих</div></div>
-				<div class="rev-card"><div class="rev-value" id="rev-repeat">—</div><div class="rev-label">повторных</div></div>
-				<div class="rev-sku" id="rev-sku"></div>
-				<div class="rev-sku rev-source" id="rev-source"></div>
-			</section>
 		</main>
 
 		<div
@@ -528,7 +469,6 @@
 				// 1) Where to read the count from. Your backend endpoint.
 				//    Must return JSON like {"count": 1234}.  (See COUNT_FIELD below.)
 				API_URL: "https://api.tarotai.online/api/v1/stats/user-count",
-				REVENUE_URL: "https://api.tarotai.online/api/v1/stats/revenue",
 
 				// 2) Flip to false for production. While true, the screen invents
 				//    numbers so you can see it live without a backend.
@@ -660,61 +600,6 @@
 				return n;
 			}
 
-			const rub = n => Math.round(n).toLocaleString("ru-RU") + "\u00A0\u20BD";
-			const SKU_LABELS = { base_99: "1 000", plus_249: "3 000", max_499: "7 000" };
-			const SOURCE_LABELS = {
-				tiktok_luna: "TikTok \u00B7 \u041B\u0443\u043D\u0430",
-				tiktok_zvezda: "TikTok \u00B7 \u0417\u0432\u0435\u0437\u0434\u0430",
-				tiktok_solntse: "TikTok \u00B7 \u0421\u043E\u043B\u043D\u0446\u0435",
-				unknown: "\u043E\u0440\u0433\u0430\u043D\u0438\u043A\u0430",
-			};
-
-			async function fetchRevenue() {
-				const url = CONFIG.TOKEN
-					? CONFIG.REVENUE_URL +
-						(CONFIG.REVENUE_URL.includes("?") ? "&" : "?") +
-						"token=" +
-						encodeURIComponent(CONFIG.TOKEN)
-					: CONFIG.REVENUE_URL;
-				const res = await fetch(url, { cache: "no-store" });
-				if (!res.ok) throw new Error("HTTP " + res.status);
-				return res.json();
-			}
-
-			function renderRevenue(d) {
-				document.getElementById("rev-total").textContent = rub(d.total_revenue_rub || 0);
-				document.getElementById("rev-today").textContent = rub(d.revenue_today_rub || 0);
-				document.getElementById("rev-payers").textContent = fmt(d.payers_count || 0);
-				document.getElementById("rev-repeat").textContent = fmt(d.repeat_payers_count || 0);
-				const bySku = Array.isArray(d.revenue_by_sku) ? d.revenue_by_sku : [];
-				document.getElementById("rev-sku").innerHTML = bySku
-					.map(
-						r =>
-							"<span>" +
-							(SKU_LABELS[r.sku] || r.sku) +
-							" \u2014 <b>" +
-							rub(r.revenue_rub || 0) +
-							"</b> \u00D7" +
-							(r.count || 0) +
-							"</span>"
-					)
-					.join("");
-				const bySource = Array.isArray(d.revenue_by_source) ? d.revenue_by_source : [];
-				document.getElementById("rev-source").innerHTML = bySource
-					.map(
-						r =>
-							"<span>" +
-							(SOURCE_LABELS[r.source] || r.source) +
-							" \u2014 <b>" +
-							rub(r.revenue_rub || 0) +
-							"</b> \u00D7" +
-							(r.count || 0) +
-							"</span>"
-					)
-					.join("");
-				document.getElementById("revenue").classList.remove("empty");
-			}
-
 			async function tick() {
 				try {
 					const n = await fetchCount();
@@ -723,11 +608,6 @@
 				} catch (err) {
 					setLive(false); // keep last value on screen, just flag offline
 					console.warn("count fetch failed:", err.message);
-				}
-				try {
-					renderRevenue(await fetchRevenue());
-				} catch (err) {
-					console.warn("revenue fetch failed:", err.message);
 				}
 			}
 
